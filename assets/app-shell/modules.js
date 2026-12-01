@@ -191,14 +191,14 @@ export const moduleRegistry = [
   },
   {
     slug: 'genealogy',
-    title: 'Genealogy Map',
+    title: 'Genealogy',
     shortTitle: 'Genealogy',
-    description: 'Family history mapping and genealogy exploration tools.',
+    description: 'Explore our family tree, ancestral places, and old family photo archive.',
     accentLight: '#8d6d2f',
     accentDark: '#fbbf24',
     status: 'legacy-link',
     group: 'commercial-candidate',
-    legacyUrl: 'https://tpoirier1969.github.io/genealogy-map/',
+    legacyUrl: 'https://tpoirier1969.github.io/LazyAcresAncestry/',
     legacyLabel: 'Open',
   },
   {
