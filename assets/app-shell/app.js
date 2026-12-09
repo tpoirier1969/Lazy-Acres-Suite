@@ -388,9 +388,56 @@ function renderHero({ expanded = false } = {}) {
     </section>`;
 }
 
+
+// Personal shortcuts are browser-local, not part of the public module registry.
+const LOCAL_SHORTCUT_KEY = 'lazy-acres-suite-local-shortcut-v1';
+
+function readLocalShortcut() {
+  if (!['tod', 'donna'].includes(activeUserProfile)) return null;
+  try {
+    const item = JSON.parse(localStorage.getItem(LOCAL_SHORTCUT_KEY + ':' + activeUserProfile) || 'null');
+    if (!item || typeof item.title !== 'string' || !item.title.trim()) return null;
+    const url = new URL(item.url);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return { title: item.title.trim().slice(0, 80), url: url.href };
+  } catch { return null; }
+}
+
+function editLocalShortcut() {
+  const existing = readLocalShortcut();
+  const title = window.prompt('Personal shortcut name', existing?.title || '');
+  if (title === null || !title.trim()) return;
+  const input = window.prompt('HTTPS address', existing?.url || '');
+  if (input === null) return;
+  try {
+    const url = new URL(input.trim());
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid URL');
+    localStorage.setItem(LOCAL_SHORTCUT_KEY + ':' + activeUserProfile, JSON.stringify({title: title.trim().slice(0, 80), url: url.href}));
+    renderRoute(activeRoute).catch(showRenderError);
+  } catch { window.alert('Enter a valid HTTPS address.'); }
+}
+
+function removeLocalShortcut() {
+  if (!window.confirm('Remove this personal shortcut from this browser?')) return;
+  localStorage.removeItem(LOCAL_SHORTCUT_KEY + ':' + activeUserProfile);
+  renderRoute(activeRoute).catch(showRenderError);
+}
+
+function renderLocalShortcut() {
+  const item = readLocalShortcut();
+  if (!item) return '';
+  const icon = '<span class="module-icon" aria-hidden="true" style="display:grid;place-items:center;font-size:2rem">♞</span>';
+  return `<article class="module-card" style="--module-accent:#98743e;">${moduleReorderMode ? `<div class="module-card__top">${icon}<h3>${escapeHtml(item.title)}</h3></div><div class="module-reorder-actions"><button class="module-move-button" type="button" data-local-shortcut-edit>Edit</button><button class="module-move-button" type="button" data-local-shortcut-remove>Remove</button></div>` : `<a class="module-card__top module-launch-tile" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${icon}<h3>${escapeHtml(item.title)}</h3></a>`}</article>`;
+}
+
+function renderLocalShortcutControl() {
+  if (!moduleReorderMode || !['tod', 'donna'].includes(activeUserProfile) || readLocalShortcut()) return '';
+  return '<button class="layout-change" type="button" data-local-shortcut-edit>Add personal shortcut</button>';
+}
+
 function renderDashboard() {
   const orderedModules = getOrderedModules();
-  return `<main class="dashboard">${renderHero()}<section class="module-group" aria-label="Apps"><div class="module-group__header"><h2>Your Modules</h2><p>${moduleReorderMode ? 'Drag modules or use the move buttons.' : `${getThemeLabel()} theme active`}</p></div><div class="module-grid">${orderedModules.map((appModule, index) => renderAppCard(appModule, index, orderedModules)).join('')}</div></section></main>`;
+  return `<main class="dashboard">${renderHero()}<section class="module-group" aria-label="Apps"><div class="module-group__header"><h2>Your Modules</h2><p>${moduleReorderMode ? 'Drag modules or use the move buttons.' : `${getThemeLabel()} theme active`}</p></div><div class="module-grid">${orderedModules.map((appModule, index) => renderAppCard(appModule, index, orderedModules)).join('')}${renderLocalShortcut()}</div>${renderLocalShortcutControl()}</section></main>`;
 }
 
 function renderTodayPage() {
@@ -475,6 +522,8 @@ function bindVersionAwareLaunchLinks() {
 }
 
 function bindShellControls() {
+  appRoot.querySelector('[data-local-shortcut-edit]')?.addEventListener('click', editLocalShortcut);
+  appRoot.querySelector('[data-local-shortcut-remove]')?.addEventListener('click', removeLocalShortcut);
   bindRouteButtons();
   bindThemeButtons();
   bindProfileButtons();
