@@ -1,11 +1,11 @@
 {
-  "version": "0.1.89",
-  "display_version": "v0.1.89",
-  "build": "0.1.89",
+  "version": "0.1.90",
+  "display_version": "v0.1.90",
+  "build": "0.1.90",
   "entry": "shortcut.html",
   "route": "#/dashboard",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-09",
   "notes": [
-    "Restore radar initialization after dashboard redraws and retry failed radar requests."
+    "Add optional browser-local personal shortcut without publishing its URL."
   ]
 }
