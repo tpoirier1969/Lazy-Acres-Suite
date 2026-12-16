@@ -1,11 +1,11 @@
 {
-  "version": "0.1.90",
-  "display_version": "v0.1.90",
-  "build": "0.1.90",
+  "version": "0.1.91",
+  "display_version": "v0.1.91",
+  "build": "0.1.91",
   "entry": "shortcut.html",
   "route": "#/dashboard",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-16",
   "notes": [
-    "Add optional browser-local personal shortcut without publishing its URL."
+    "Check deployed version every 15 seconds while visible; keep source-revision fallback at daily cadence."
   ]
 }
