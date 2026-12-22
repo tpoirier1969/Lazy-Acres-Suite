@@ -18,6 +18,18 @@ export const moduleGroups = [
 
 export const moduleRegistry = [
   {
+    slug: 'contacts',
+    title: 'Lazy Acres Contacts',
+    shortTitle: 'Contacts',
+    description: 'Private household address book, contact lists and important dates.',
+    accentLight: '#315f48',
+    accentDark: '#8ed5ad',
+    status: 'legacy-link',
+    group: 'household',
+    legacyUrl: './contacts/',
+    legacyLabel: 'Open',
+  },
+  {
     slug: 'shopping',
     title: 'Our Shopping List',
     shortTitle: 'Shopping',
