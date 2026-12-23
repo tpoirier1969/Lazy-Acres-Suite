@@ -1,5 +1,6 @@
 const CURRENT_ENTRY_VERSION = document.documentElement.dataset.suiteBuild || '';
-const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60_000;
+const UPDATE_CHECK_INTERVAL_MS = 15_000;
+const SOURCE_REVISION_CHECK_INTERVAL_MS = 24 * 60 * 60_000;
 const SOURCE_REVISION_URL = 'https://api.github.com/repos/tpoirier1969/Lazy-Acres-Suite/commits/main';
 const SOURCE_REVISION_STORAGE_KEY = 'lazy-acres-suite-main-revision';
 
@@ -124,7 +125,7 @@ async function checkForShortcutUpdate({ force = false } = {}) {
 
 async function checkForSourceRevision({ force = false } = {}) {
   const now = Date.now();
-  if (!force && now - lastSourceRevisionCheckAt < UPDATE_CHECK_INTERVAL_MS) return false;
+  if (!force && now - lastSourceRevisionCheckAt < SOURCE_REVISION_CHECK_INTERVAL_MS) return false;
   if (activeSourceRevisionCheck) return activeSourceRevisionCheck;
 
   lastSourceRevisionCheckAt = now;
@@ -163,15 +164,16 @@ async function checkForSourceRevision({ force = false } = {}) {
 }
 
 async function checkForUpdates({ force = false } = {}) {
+  if (document.hidden) return;
   const versionReloadStarted = await checkForShortcutUpdate({ force });
   if (versionReloadStarted) return;
-  await checkForSourceRevision({ force });
+  await checkForSourceRevision();
 }
 
-window.addEventListener('pageshow', () => checkForUpdates());
-window.addEventListener('focus', () => checkForUpdates());
+window.addEventListener('pageshow', () => checkForUpdates({ force: true }));
+window.addEventListener('focus', () => checkForUpdates({ force: true }));
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) checkForUpdates();
+  if (!document.hidden) checkForUpdates({ force: true });
 });
 window.setInterval(() => checkForUpdates({ force: true }), UPDATE_CHECK_INTERVAL_MS);
 
